@@ -1,0 +1,54 @@
+case 'disconnected':
+  console.log(`Player disconnected: ${data.username || "unknown"} (${data.clientId})`);
+  if (players[data.clientId]) {
+    scene.remove(players[data.clientId]);
+    delete players[data.clientId];
+  }
+  break;
+  
+case 'playerMove':
+  if (data.clientId !== room.party.client.id && players[data.clientId]) {
+    players[data.clientId].position.set(
+      data.position.x,
+      data.position.y,
+      data.position.z
+    );
+    players[data.clientId].rotation.y = data.rotation.y;
+  }
+  break;
+  
+case 'characterUpdated': {
+  // Safely retrieve the sender's username – if not provided, check the peers, or default to "unknown"
+  const senderUsername = data.username || ((room.party.peers[data.clientId] && room.party.peers[data.clientId].username) || "unknown");
+  console.log(`Received character update from ${senderUsername} (${data.clientId})`);
+  if (data.clientId !== room.party.client.id) {
+    if (players[data.clientId]) {
+      scene.remove(players[data.clientId]);
+    }
+    const newCharacter = createCharacterFromCode(data.code, data.clientId, senderUsername);
+    if (!newCharacter) {
+      // Fallback to loading from the database if direct creation fails
+      loadPlayerCharacter(data.clientId, senderUsername);
+    }
+  }
+  break;
+}
+  
+case 'chatMessage': {
+  const chatUsername = data.username || ((room.party.peers[data.clientId] && room.party.peers[data.clientId].username) || "unknown");
+  if (data.clientId !== room.party.client.id) {
+    if (players[data.clientId]) {
+      showChatBubble(chatUsername, data.message, players[data.clientId]);
+    } else {
+      await loadPlayerCharacter(data.clientId, chatUsername);
+      if (players[data.clientId]) {
+        showChatBubble(chatUsername, data.message, players[data.clientId]);
+      }
+    }
+  }
+  break;
+}
+  
+default:
+  console.log("Received event:", data);
+  break;
