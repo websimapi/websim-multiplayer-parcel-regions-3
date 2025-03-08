@@ -51,4 +51,10 @@ case 'chatMessage': {
   
 default:
   console.log("Received event:", data);
+  content: [
+    { type: "text", text: "eggs + fire" },
+  ],
+  json: true,
   break;
+```
+Note: The provided plan seems incomplete or out of context. The added code snippet appears to be a part of an object or a function call, but it's not clear where it should be inserted or how it relates to the existing code. The updated code above includes the plan's code at the end of the default case, but this might not be the intended placement. More context or information about the plan would be necessary to provide a more accurate update.
